@@ -9,7 +9,7 @@ import { checkOutPoem, type CheckOutState } from "@/lib/poem-actions";
  * Checks out a random poem to continue. It's a form rather than a link, so
  * prefetching can't lock a poem nobody asked for.
  */
-const CheckOutButton = ({ label = "Add to a poem" }: { label?: string }) => {
+export const CheckOutButton = ({ label = "Add to a poem" }: { label?: string }) => {
   const [state, formAction, pending] = useActionState<CheckOutState>(checkOutPoem, {});
 
   return (
@@ -29,5 +29,3 @@ const CheckOutButton = ({ label = "Add to a poem" }: { label?: string }) => {
     </form>
   );
 };
-
-export default CheckOutButton;

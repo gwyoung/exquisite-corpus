@@ -6,7 +6,7 @@ import { loadTestEnv, TEST_EMAIL_DOMAIN } from "./test-env";
 // Runs once before the integration tests: makes sure this really is the test
 // database, then brings its tables up to date and empties them.
 
-const setup = async () => {
+export const setup = async () => {
   const { pooled, direct, endpoint } = loadTestEnv();
   const prisma = new PrismaClient({
     adapter: new PrismaNeon({ connectionString: pooled }),
@@ -36,5 +36,3 @@ const setup = async () => {
     await prisma.$disconnect();
   }
 };
-
-export default setup;

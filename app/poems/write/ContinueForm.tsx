@@ -1,87 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import CheckOutButton from "@/components/check-out-button";
-import FormError from "@/components/form-error";
-import { buttonClass, inputClass, labelClass } from "@/components/form-styles";
-import { addLine, startPoem, type LineFormState } from "@/lib/poem-actions";
-import { LINE_MAX_LENGTH } from "@/lib/utils/validation";
-
-const initialState: LineFormState = {};
-
-/** The counter appears once the line gets this close to the limit. */
-const COUNTER_THRESHOLD = 100;
+import { useActionState, useEffect, useRef, useState } from "react";
+import { CheckOutButton } from "@/components/CheckOutButton";
+import { FormError } from "@/components/FormError";
+import { buttonClass } from "@/components/form-styles";
+import { addLine, type LineFormState } from "@/lib/poem-actions";
+import { LineField } from "./LineField";
 
 /** Seconds as m:ss. */
 const formatTime = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-/** A textarea that wraps long lines but never adds line breaks: Enter submits. */
-const LineField = ({
-  label,
-  text,
-  onChange,
-  disabled,
-}: {
-  label: string;
-  text: string;
-  onChange: (text: string) => void;
-  disabled?: boolean;
-}) => {
-  const remaining = LINE_MAX_LENGTH - text.length;
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      event.currentTarget.form?.requestSubmit();
-    }
-  };
-
-  return (
-    <div>
-      <label htmlFor="text" className={labelClass}>
-        {label}
-      </label>
-      <textarea
-        id="text"
-        name="text"
-        rows={3}
-        required
-        autoFocus
-        maxLength={LINE_MAX_LENGTH}
-        disabled={disabled}
-        value={text}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        aria-describedby="text-counter"
-        className={`${inputClass} resize-none`}
-      />
-      <p id="text-counter" aria-live="polite" className="mt-1 h-5 text-right text-sm text-stone-500">
-        {remaining <= COUNTER_THRESHOLD && `${remaining} characters left`}
-      </p>
-    </div>
-  );
-};
-
-export const NewPoemForm = () => {
-  const [state, formAction, pending] = useActionState(startPoem, initialState);
-  const [text, setText] = useState("");
-
-  return (
-    <form action={formAction} className="space-y-4">
-      <FormError message={state.error} />
-      <LineField label="First line" text={text} onChange={setText} />
-      <button type="submit" disabled={pending} className={buttonClass}>
-        {pending ? "Starting…" : "Start poem"}
-      </button>
-    </form>
-  );
-};
-
 /** Navigates here when the timer runs out; the page then shows a timeout message. */
 const TIMEOUT_URL = "/poems/write?mode=continue&timeout=1";
 
+/** Adds a line to a checked-out poem, with a countdown to the lock's expiry. */
 export const ContinueForm = ({
   poemId,
   lastLine,
@@ -92,7 +26,7 @@ export const ContinueForm = ({
   secondsLeft: number;
 }) => {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(addLine, initialState);
+  const [state, formAction, pending] = useActionState<LineFormState, FormData>(addLine, {});
   const [text, setText] = useState("");
   const [remaining, setRemaining] = useState(secondsLeft);
 
