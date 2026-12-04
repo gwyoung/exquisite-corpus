@@ -72,7 +72,13 @@ The schema lives in [`prisma/schema.prisma`](prisma/schema.prisma), and migratio
 - **Pages:** `/poems/write?mode=new` starts a poem; `/poems/write?mode=continue` shows the poem the user has checked out ([`app/poems/write/`](app/poems/write/)). Both require sign-in.
 - **Actions:** the forms submit to Server Actions in [`lib/poem-actions.ts`](lib/poem-actions.ts), which read the user from the session and call the poem repository.
 - **Checking out:** "Add to a poem" on the home page checks out a random poem with a Server Action, never on page load, so link prefetching can't lock a poem. The write page's countdown is for display: when it ends, the page reloads with a timeout message, and the server rejects late submissions regardless.
-- **After submitting**, the user returns home with a confirmation (`/?done=started|added|completed`).
+- **After submitting**, the user returns home with a confirmation (`/?done=started|added`), except when they finish a poem: then they go straight to it (`/poems/<id>?finished=1`).
+
+## Reading poems
+
+- **Page:** `/poems/<id>` shows a completed poem to anyone, signed in or not ([`app/poems/[id]/`](app/poems/[id]/)). The viewer's own lines are highlighted. In-progress and unknown poems show "Poem not found".
+- **Views:** every page load counts. The view is recorded by the browser after the page loads (`recordView` in [`lib/poem-actions.ts`](lib/poem-actions.ts)), not while rendering, because Next.js may render a page early to prefetch a link to it.
+- **Favorites:** signed-in users can favorite and unfavorite (`setFavorite`). The count updates immediately and is then confirmed by the server.
 
 
 Configured in [`lib/auth.ts`](lib/auth.ts). Better Auth's endpoints are mounted at `/api/auth/*` by [`app/api/auth/[...all]/route.ts`](app/api/auth/[...all]/route.ts).

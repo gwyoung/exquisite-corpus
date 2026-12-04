@@ -8,7 +8,6 @@ import { getCurrentUser } from "@/lib/session";
 const confirmations: Record<Done, string> = {
   started: "Your poem is started! Someone else will write the next line.",
   added: "Your line was added. Thanks for writing!",
-  completed: "You finished the poem!",
 };
 
 const isDone = (value: unknown): value is Done =>
