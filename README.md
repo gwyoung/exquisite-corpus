@@ -67,7 +67,13 @@ The schema lives in [`prisma/schema.prisma`](prisma/schema.prisma), and migratio
 
 **Repositories** ([`lib/repositories/`](lib/repositories/)) hold the data access, split by what changes together: each poem-related table is written by exactly one repository, and lines belong to the poem repository. They take user ids as parameters, so callers (Server Actions and pages) must get the id from the session, never from form input. Game rules, including the 5-minute checkout lock, are enforced there in SQL.
 
-## Authentication
+## Writing poems
+
+- **Pages:** `/poems/write?mode=new` starts a poem; `/poems/write?mode=continue` shows the poem the user has checked out ([`app/poems/write/`](app/poems/write/)). Both require sign-in.
+- **Actions:** the forms submit to Server Actions in [`lib/poem-actions.ts`](lib/poem-actions.ts), which read the user from the session and call the poem repository.
+- **Checking out:** "Add to a poem" on the home page checks out a random poem with a Server Action, never on page load, so link prefetching can't lock a poem. The write page's countdown is for display: when it ends, the page reloads with a timeout message, and the server rejects late submissions regardless.
+- **After submitting**, the user returns home with a confirmation (`/?done=started|added|completed`).
+
 
 Configured in [`lib/auth.ts`](lib/auth.ts). Better Auth's endpoints are mounted at `/api/auth/*` by [`app/api/auth/[...all]/route.ts`](app/api/auth/[...all]/route.ts).
 

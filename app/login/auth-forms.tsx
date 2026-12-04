@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState, type FormEvent } from "react";
+import FormError from "@/components/form-error";
+import { buttonClass, inputClass, labelClass, linkClass } from "@/components/form-styles";
 import RequirementList from "@/components/requirement-list";
 import { signIn, signUp, type AuthFormState } from "@/lib/auth-actions";
 import {
@@ -12,21 +14,6 @@ import {
 } from "@/lib/utils/validation";
 
 const initialState: AuthFormState = {};
-
-const inputClass =
-  "mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-base " +
-  "focus:border-stone-500 focus:outline-none focus:ring-2 focus:ring-stone-300";
-const labelClass = "block text-sm font-medium text-stone-700";
-const buttonClass =
-  "w-full rounded-md bg-stone-800 px-4 py-2.5 font-medium text-white " +
-  "hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-60";
-
-const FormError = ({ message }: { message?: string }) =>
-  message ? (
-    <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-      {message}
-    </p>
-  ) : null;
 
 const SignInForm = () => {
   const [state, formAction, pending] = useActionState(signIn, initialState);
@@ -178,7 +165,7 @@ const AuthForms = () => {
         <button
           type="button"
           onClick={() => setMode(isSignIn ? "sign-up" : "sign-in")}
-          className="font-medium text-stone-900 underline underline-offset-2 hover:text-stone-700"
+          className={linkClass}
         >
           {isSignIn ? "Create an account" : "Sign in"}
         </button>
