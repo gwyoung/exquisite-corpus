@@ -10,3 +10,8 @@ export const record = async (poemId: string, userId: string | null): Promise<voi
     SELECT "id", ${userId}::uuid FROM "poem"
     WHERE "id" = ${poemId}::uuid AND "completedAt" IS NOT NULL`;
 };
+
+export const count = async (poemId: string): Promise<number> => {
+  if (!isUuid(poemId)) return 0;
+  return prisma.view.count({ where: { poemId } });
+};

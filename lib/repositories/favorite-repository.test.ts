@@ -37,3 +37,11 @@ test("malformed ids are ignored", async () => {
   await favorites.remove(ana, "nope");
   expect(await favorites.isFavorited(ana, "nope")).toBe(false);
 });
+
+test("count includes every user's favorite, and is zero for malformed ids", async () => {
+  const id = await createCompletedPoem(ana, ben);
+  await favorites.add(ana, id);
+  await favorites.add(ben, id);
+  expect(await favorites.count(id)).toBe(2);
+  expect(await favorites.count("nope")).toBe(0);
+});

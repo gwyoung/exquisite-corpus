@@ -21,3 +21,8 @@ export const isFavorited = async (userId: string, poemId: string): Promise<boole
   if (!isUuid(poemId)) return false;
   return (await prisma.favorite.count({ where: { userId, poemId } })) > 0;
 };
+
+export const count = async (poemId: string): Promise<number> => {
+  if (!isUuid(poemId)) return 0;
+  return prisma.favorite.count({ where: { poemId } });
+};
