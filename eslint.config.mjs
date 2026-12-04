@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
   ]),
   {
     rules: {
+      // Project style: named exports (`export const X`), not `export default`.
+      "import/no-default-export": "error",
       // Project style: `const f = () => {}` instead of `function f() {}`.
       "func-style": ["error", "expression"],
       // func-style skips `export default function`, which Next.js pages and
@@ -30,6 +32,14 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  {
+    // Next.js and the config tools require a default export in these files.
+    files: [
+      "app/**/{page,layout,loading,error,not-found,template,default,global-error}.tsx",
+      "*.config.{ts,mts,mjs}",
+    ],
+    rules: { "import/no-default-export": "off" },
   },
 ]);
 

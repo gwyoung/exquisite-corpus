@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentUser } from "@/lib/session";
-import AuthForms from "./auth-forms";
+import { AuthForms } from "./AuthForms";
+import { RedirectIfSignedIn } from "./RedirectIfSignedIn";
 
 export const metadata: Metadata = {
   title: "Sign in · Exquisite Corpus",
-};
-
-/** Already signed in? Then there's nothing to do here. */
-const RedirectIfSignedIn = async () => {
-  if (await getCurrentUser()) redirect("/");
-  return null;
 };
 
 const LoginPage = () => (
